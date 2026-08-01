@@ -25,7 +25,7 @@ body {
   padding: 1rem 1.5rem;
   border-radius: 16px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
   position: sticky;
   top: 1rem;
   z-index: 10;
@@ -69,6 +69,44 @@ body {
   font-weight: 700;
 }
 
+/* Search & Sort Controls Bar */
+.controls-bar {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 200px;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-input:focus {
+  border-color: #166534;
+  box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.15);
+}
+
+.sort-select {
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  font-size: 0.95rem;
+  outline: none;
+  background-color: white;
+  cursor: pointer;
+}
+
+.sort-select:focus {
+  border-color: #166534;
+}
+
 /* Category Filter Tabs */
 .category-tabs {
   display: flex;
@@ -87,6 +125,7 @@ body {
   color: #64748b;
   cursor: pointer;
   transition: all 0.2s ease;
+  white-space: nowrap;
 }
 
 .tab.active {
@@ -181,7 +220,7 @@ body {
   color: white;
 }
 
-/* Quantity Control Buttons in Card */
+/* Quantity Control Buttons */
 .qty-controls {
   display: flex;
   align-items: center;
@@ -212,6 +251,16 @@ body {
   font-weight: 700;
   min-width: 20px;
   text-align: center;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 4rem 1rem;
+  color: #64748b;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
 }
 
 /* Cart Modal Overlay */

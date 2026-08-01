@@ -1,15 +1,26 @@
 import { useEffect, useState } from 'react';
 import './App.css';
 
-
-
 export default function App() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [cart, setCart] = useState([]);
+  
+  // 💾 Load initial cart state from localStorage
+  const [cart, setCart] = useState(() => {
+    const savedCart = localStorage.getItem('easy_grocery_cart');
+    return savedCart ? JSON.parse(savedCart) : [];
+  });
+
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState('default');
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [orderStatus, setOrderStatus] = useState(null);
+
+  // 💾 Save cart to localStorage whenever it changes
+  useEffect(() => {
+    localStorage.setItem('easy_grocery_cart', JSON.stringify(cart));
+  }, [cart]);
 
   // Fetch product inventory
   useEffect(() => {
@@ -55,12 +66,21 @@ export default function App() {
   const totalItemsCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = cart.reduce((sum, item) => sum + item.price * item.quantity, 0).toFixed(2);
 
-  // Filter Categories
+  // 🔍 Filter & Sort Logic
   const categories = ['All', ...new Set(products.map((p) => p.category))];
-  const filteredProducts =
-    selectedCategory === 'All'
-      ? products
-      : products.filter((p) => p.category === selectedCategory);
+
+  const processedProducts = products
+    .filter((p) => {
+      const matchesCategory = selectedCategory === 'All' || p.category === selectedCategory;
+      const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchesCategory && matchesSearch;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'price-low') return a.price - b.price;
+      if (sortBy === 'price-high') return b.price - a.price;
+      if (sortBy === 'name-az') return a.name.localeCompare(b.name);
+      return 0; // default order
+    });
 
   // Checkout API Call
   const handleCheckout = async () => {
@@ -75,6 +95,7 @@ export default function App() {
       if (data.success) {
         setOrderStatus(data);
         setCart([]);
+        localStorage.removeItem('easy_grocery_cart');
       }
     } catch (err) {
       console.error('Checkout error:', err);
@@ -93,6 +114,27 @@ export default function App() {
         </button>
       </header>
 
+      {/* Search & Sort Controls */}
+      <div className="controls-bar">
+        <input
+          type="text"
+          className="search-input"
+          placeholder="🔍 Search fresh groceries..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+        <select
+          className="sort-select"
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+        >
+          <option value="default">Sort by: Featured</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+          <option value="name-az">Name: A to Z</option>
+        </select>
+      </div>
+
       {/* Category Tabs */}
       <div className="category-tabs">
         {categories.map((cat) => (
@@ -110,9 +152,14 @@ export default function App() {
       <main>
         {loading ? (
           <p style={{ textAlign: 'center', padding: '3rem' }}>Waking up store server...</p>
+        ) : processedProducts.length === 0 ? (
+          <div className="empty-state">
+            <h3>No products found</h3>
+            <p>Try searching for something else or clear your filters.</p>
+          </div>
         ) : (
           <div className="product-grid">
-            {filteredProducts.map((p) => {
+            {processedProducts.map((p) => {
               const qty = getItemQuantity(p.id);
               return (
                 <div key={p.id} className="product-card">
