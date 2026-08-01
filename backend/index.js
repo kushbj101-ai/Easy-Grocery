@@ -1,13 +1,12 @@
 const express = require('express');
-const cors = require('cors');
+const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors());
 app.use(express.json());
 
-// Enhanced sample grocery inventory
+// Sample grocery inventory
 const products = [
   { id: 1, name: 'Fresh Red Apples', category: 'Fruits', price: 2.99, image: '🍎', unit: 'per lb' },
   { id: 2, name: 'Organic Whole Milk', category: 'Dairy', price: 3.49, image: '🥛', unit: '1 gal' },
@@ -17,19 +16,17 @@ const products = [
   { id: 6, name: 'Cheddar Cheese Block', category: 'Dairy', price: 4.19, image: '🧀', unit: '8 oz' }
 ];
 
-// GET: Fetch all products
+// 1. API Endpoints
 app.get('/api/products', (req, res) => {
   res.json(products);
 });
 
-// POST: Process mock order checkout
 app.post('/api/checkout', (req, res) => {
   const { cart, total } = req.body;
   if (!cart || cart.length === 0) {
     return res.status(400).json({ success: false, message: 'Cart is empty' });
   }
 
-  // Generate order receipt summary
   const orderId = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
   res.json({
     success: true,
@@ -40,11 +37,15 @@ app.post('/api/checkout', (req, res) => {
   });
 });
 
-// Health check endpoint
-app.get('/', (req, res) => {
-  res.send('Grocery API is running');
+// 2. Serve built React frontend files from frontend/dist
+const frontendBuildPath = path.join(__dirname, '../frontend/dist');
+app.use(express.static(frontendBuildPath));
+
+// 3. Catch-all: Send index.html for any frontend React route
+app.get('*', (req, res) => {
+  res.sendFile(path.join(frontendBuildPath, 'index.html'));
 });
 
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log(`server running on port ${PORT}`);
 });

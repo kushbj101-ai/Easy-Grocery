@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import './App.css';
 
-const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+
 
 export default function App() {
   const [products, setProducts] = useState([]);
@@ -13,7 +13,7 @@ export default function App() {
 
   // Fetch product inventory
   useEffect(() => {
-    fetch(`${API_URL}/api/products`)
+    fetch('/api/products')
       .then((res) => res.json())
       .then((data) => {
         setProducts(data);
@@ -65,7 +65,7 @@ export default function App() {
   // Checkout API Call
   const handleCheckout = async () => {
     try {
-      const res = await fetch(`${API_URL}/api/checkout`, {
+      const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ cart, total: totalPrice })
