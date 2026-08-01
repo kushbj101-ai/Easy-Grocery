@@ -4,8 +4,8 @@ import './App.css';
 export default function App() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  
-  // 💾 Load initial cart state from localStorage
+
+  // Load cart from localStorage
   const [cart, setCart] = useState(() => {
     const savedCart = localStorage.getItem('easy_grocery_cart');
     return savedCart ? JSON.parse(savedCart) : [];
@@ -17,7 +17,7 @@ export default function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [orderStatus, setOrderStatus] = useState(null);
 
-  // 💾 Save cart to localStorage whenever it changes
+  // Save cart to localStorage on every update
   useEffect(() => {
     localStorage.setItem('easy_grocery_cart', JSON.stringify(cart));
   }, [cart]);
@@ -36,7 +36,7 @@ export default function App() {
       });
   }, []);
 
-  // Quantity Management Logic
+  // Quantity Management
   const handleUpdateQuantity = (product, delta) => {
     setCart((prevCart) => {
       const existingIndex = prevCart.findIndex((item) => item.id === product.id);
@@ -66,7 +66,7 @@ export default function App() {
   const totalItemsCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = cart.reduce((sum, item) => sum + item.price * item.quantity, 0).toFixed(2);
 
-  // 🔍 Filter & Sort Logic
+  // Category, Search & Sort Filtering
   const categories = ['All', ...new Set(products.map((p) => p.category))];
 
   const processedProducts = products
@@ -79,7 +79,7 @@ export default function App() {
       if (sortBy === 'price-low') return a.price - b.price;
       if (sortBy === 'price-high') return b.price - a.price;
       if (sortBy === 'name-az') return a.name.localeCompare(b.name);
-      return 0; // default order
+      return 0;
     });
 
   // Checkout API Call
@@ -197,7 +197,7 @@ export default function App() {
         )}
       </main>
 
-      {/* Interactive Cart Modal */}
+      {/* Cart Modal */}
       {isCartOpen && (
         <div className="modal-overlay" onClick={() => setIsCartOpen(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
