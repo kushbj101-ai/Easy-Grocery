@@ -38,7 +38,7 @@ const products = [
   // Snacks & Pantry
   { id: 14, name: 'Crunchy Potato Chips', price: 3.29, category: 'Snacks', image: '🥔', unit: '8 oz bag' },
   { id: 15, name: 'Dark Chocolate Bar', price: 2.79, category: 'Snacks', image: '🍫', unit: '3.5 oz' },
-  { id: 16, name: 'Extra Virgin Olive Oil', price: 8.99, category: 'Pantry', image: '🫒', unit: '16.9 fl oz' }
+  { id: 16, name: 'Olive Oil', price: 8.99, category: 'Pantry', image: '🫒', unit: '16.9 fl oz' }
 ];
 
 // API Endpoints
