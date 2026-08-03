@@ -5,7 +5,7 @@ export default function App() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Load cart from localStorage
+  // Persistent localStorage Cart
   const [cart, setCart] = useState(() => {
     const savedCart = localStorage.getItem('easy_grocery_cart');
     return savedCart ? JSON.parse(savedCart) : [];
@@ -17,12 +17,12 @@ export default function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [orderStatus, setOrderStatus] = useState(null);
 
-  // Save cart to localStorage on every update
+  // Sync with LocalStorage
   useEffect(() => {
     localStorage.setItem('easy_grocery_cart', JSON.stringify(cart));
   }, [cart]);
 
-  // Fetch product inventory
+  // Fetch Inventory from Unified Server
   useEffect(() => {
     fetch('/api/products')
       .then((res) => res.json())
@@ -36,7 +36,6 @@ export default function App() {
       });
   }, []);
 
-  // Quantity Management
   const handleUpdateQuantity = (product, delta) => {
     setCart((prevCart) => {
       const existingIndex = prevCart.findIndex((item) => item.id === product.id);
@@ -66,7 +65,6 @@ export default function App() {
   const totalItemsCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = cart.reduce((sum, item) => sum + item.price * item.quantity, 0).toFixed(2);
 
-  // Category, Search & Sort Filtering
   const categories = ['All', ...new Set(products.map((p) => p.category))];
 
   const processedProducts = products
@@ -82,7 +80,6 @@ export default function App() {
       return 0;
     });
 
-  // Checkout API Call
   const handleCheckout = async () => {
     try {
       const res = await fetch('/api/checkout', {
@@ -104,31 +101,39 @@ export default function App() {
 
   return (
     <div className="app-container">
-      {/* Header Bar */}
+      {/* Navbar */}
       <header className="navbar">
         <div className="brand">
-          <span>🥬</span> EasyGrocery
+          <span className="brand-icon">🥬</span> EasyGrocery
         </div>
         <button className="cart-button" onClick={() => setIsCartOpen(true)}>
           🛒 Cart <span className="badge">{totalItemsCount}</span>
         </button>
       </header>
 
-      {/* Search & Sort Controls */}
+      {/* Hero Headline */}
+      <div className="hero-banner">
+        <h1 className="hero-title">Fresh Essentials Delivered.</h1>
+        <p className="hero-subtitle">Organic produce, farm-fresh dairy, and baked goods straight to your door.</p>
+      </div>
+
+      {/* Controls */}
       <div className="controls-bar">
-        <input
-          type="text"
-          className="search-input"
-          placeholder="🔍 Search fresh groceries..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
+        <div className="search-wrapper">
+          <input
+            type="text"
+            className="search-input"
+            placeholder="🔍 Search items (e.g. Milk, Apples)..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
         <select
           className="sort-select"
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
         >
-          <option value="default">Sort by: Featured</option>
+          <option value="default">Sort: Featured</option>
           <option value="price-low">Price: Low to High</option>
           <option value="price-high">Price: High to Low</option>
           <option value="name-az">Name: A to Z</option>
@@ -148,14 +153,14 @@ export default function App() {
         ))}
       </div>
 
-      {/* Product Display */}
+      {/* Grid */}
       <main>
         {loading ? (
-          <p style={{ textAlign: 'center', padding: '3rem' }}>Waking up store server...</p>
+          <p style={{ textAlign: 'center', padding: '3rem', color: '#64748b' }}>Loading inventory...</p>
         ) : processedProducts.length === 0 ? (
-          <div className="empty-state">
-            <h3>No products found</h3>
-            <p>Try searching for something else or clear your filters.</p>
+          <div style={{ textAlign: 'center', padding: '4rem', background: 'white', borderRadius: '24px' }}>
+            <h3>No items match your search</h3>
+            <p style={{ color: '#64748b', marginTop: '0.5rem' }}>Try searching for a different keyword or category.</p>
           </div>
         ) : (
           <div className="product-grid">
@@ -197,37 +202,29 @@ export default function App() {
         )}
       </main>
 
-      {/* Cart Modal */}
+      {/* Side-Drawer Cart Modal */}
       {isCartOpen && (
         <div className="modal-overlay" onClick={() => setIsCartOpen(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h2>Your Shopping Cart 🛍️</h2>
-              <button className="close-btn" onClick={() => setIsCartOpen(false)}>
-                ✕
-              </button>
+              <h2 style={{ fontSize: '1.4rem', fontWeight: 800 }}>Your Order 🛒</h2>
+              <button className="close-btn" onClick={() => setIsCartOpen(false)}>✕</button>
             </div>
 
             {orderStatus ? (
-              <div style={{ textAlign: 'center', padding: '2rem 0' }}>
+              <div style={{ textAlign: 'center', padding: '3rem 0' }}>
                 <span style={{ fontSize: '4rem' }}>🎉</span>
-                <h3>{orderStatus.message}</h3>
-                <p style={{ margin: '0.5rem 0 1.5rem 0', color: '#64748b' }}>
-                  Receipt ID: <strong>{orderStatus.orderId}</strong>
+                <h3 style={{ marginTop: '1rem' }}>{orderStatus.message}</h3>
+                <p style={{ color: '#64748b', margin: '0.5rem 0 1.5rem 0' }}>
+                  Order Code: <strong>{orderStatus.orderId}</strong>
                 </p>
-                <button
-                  className="buy-btn"
-                  onClick={() => {
-                    setOrderStatus(null);
-                    setIsCartOpen(false);
-                  }}
-                >
+                <button className="buy-btn" onClick={() => { setOrderStatus(null); setIsCartOpen(false); }}>
                   Continue Shopping
                 </button>
               </div>
             ) : cart.length === 0 ? (
-              <p style={{ textAlign: 'center', padding: '3rem 0', color: '#64748b' }}>
-                Your cart is empty.
+              <p style={{ textAlign: 'center', margin: 'auto', color: '#64748b' }}>
+                Your cart is currently empty.
               </p>
             ) : (
               <>
@@ -239,18 +236,14 @@ export default function App() {
                         <div>
                           <strong>{item.name}</strong>
                           <div style={{ fontSize: '0.85rem', color: '#64748b' }}>
-                            ${item.price.toFixed(2)} each
+                            ${item.price.toFixed(2)} / {item.unit}
                           </div>
                         </div>
                       </div>
                       <div className="qty-controls">
-                        <button className="qty-btn" onClick={() => handleUpdateQuantity(item, -1)}>
-                          -
-                        </button>
+                        <button className="qty-btn" onClick={() => handleUpdateQuantity(item, -1)}>-</button>
                         <span className="qty-count">{item.quantity}</span>
-                        <button className="qty-btn" onClick={() => handleUpdateQuantity(item, 1)}>
-                          +
-                        </button>
+                        <button className="qty-btn" onClick={() => handleUpdateQuantity(item, 1)}>+</button>
                       </div>
                     </div>
                   ))}
@@ -258,11 +251,11 @@ export default function App() {
 
                 <div className="checkout-footer">
                   <div className="total-row">
-                    <span>Total Amount:</span>
+                    <span>Total:</span>
                     <span>${totalPrice}</span>
                   </div>
                   <button className="buy-btn" onClick={handleCheckout}>
-                    Place Order Now
+                    Complete Order
                   </button>
                 </div>
               </>
