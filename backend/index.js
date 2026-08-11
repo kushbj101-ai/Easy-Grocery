@@ -12,6 +12,11 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
+// Mock user database
+const users = [
+  { id: 1, name: 'Demo User', email: 'demo@example.com', password: 'password123' }
+];
+
 // Expanded Product Inventory
 const products = [
   // Fruits & Produce
@@ -42,10 +47,87 @@ const products = [
 ];
 
 // API Endpoints
+
+// Authentication Routes
+app.post('/api/auth/login', (req, res) => {
+  const { email, password } = req.body;
+
+  if (!email || !password) {
+    return res.status(400).json({ success: false, message: 'Email and password required' });
+  }
+
+  const user = users.find((u) => u.email === email && u.password === password);
+
+  if (user) {
+    res.json({
+      success: true,
+      message: 'Login successful',
+      user: { id: user.id, name: user.name, email: user.email }
+    });
+  } else {
+    res.status(401).json({ success: false, message: 'Invalid email or password' });
+  }
+});
+
+app.post('/api/auth/register', (req, res) => {
+  const { name, email, password } = req.body;
+
+  if (!name || !email || !password) {
+    return res.status(400).json({ success: false, message: 'All fields required' });
+  }
+
+  const existingUser = users.find((u) => u.email === email);
+
+  if (existingUser) {
+    return res.status(400).json({ success: false, message: 'Email already exists' });
+  }
+
+  const newUser = {
+    id: users.length + 1,
+    name,
+    email,
+    password
+  };
+
+  users.push(newUser);
+
+  res.json({
+    success: true,
+    message: 'Account created successfully',
+    user: { id: newUser.id, name: newUser.name, email: newUser.email }
+  });
+});
+
+// Products Route
 app.get('/api/products', (req, res) => {
   res.json(products);
 });
 
+// Payment Route
+app.post('/api/payment', (req, res) => {
+  const { cardName, cardNumber, amount, cart, address, phone } = req.body;
+
+  if (!cardName || !cardNumber || !amount || !cart || !address || !phone) {
+    return res.status(400).json({ success: false, message: 'Missing payment information' });
+  }
+
+  const transactionId = 'TXN-' + Math.floor(100000 + Math.random() * 900000);
+  const orderId = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
+
+  console.log(`Payment processed! Transaction ID: ${transactionId}, Order ID: ${orderId}, Amount: $${amount}`);
+
+  res.json({
+    success: true,
+    message: 'Payment successful! Your order has been placed.',
+    transactionId,
+    orderId,
+    amount,
+    address,
+    cardLast4: cardNumber
+  });
+});
+
+// Legacy Checkout Route (kept for compatibility)
 app.post('/api/checkout', (req, res) => {
   const { cart, total } = req.body;
   
